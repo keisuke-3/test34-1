@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional; // 追加
 
 import lombok.Data;
 
-@Data
+//@Data
 @Entity
 @Table(name = "user")
 public class User {
@@ -60,17 +60,17 @@ public class User {
     private String email;
 
     // ----- 追加ここから -----
-    @OneToOne(mappedBy="user")
-    private Authentication authentication;
+    //@OneToOne(mappedBy="user")
+    //private Authentication authentication;
 
     /** レコードが削除される前に行なう処理 */
-    @PreRemove
-    @Transactional
-    private void preRemove() {
+    //@PreRemove
+   //@Transactional
+    //private void preRemove() {
         // 認証エンティティからuserを切り離す
-        if (authentication!=null) {
-            authentication.setUser(null);
-        }
+        //if (authentication!=null) {
+           // authentication.setUser(null);
+        //}
     }
     // ----- 追加ここまで -----
-}
+//}
