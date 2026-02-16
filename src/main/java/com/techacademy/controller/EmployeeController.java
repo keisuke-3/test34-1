@@ -1,6 +1,7 @@
 package com.techacademy.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -17,6 +18,7 @@ import com.techacademy.constants.ErrorKinds;
 import com.techacademy.constants.ErrorMessage;
 
 import com.techacademy.entity.Employee;
+//import com.techacademy.entity.User;
 import com.techacademy.service.EmployeeService;
 import com.techacademy.service.UserDetail;
 
@@ -110,6 +112,30 @@ public class EmployeeController {
             return detail(code, model);
         }
 
+        return "redirect:/employees";
+    }
+
+    /** Employee更新画面を表示 */
+    @GetMapping("/{code}/update")
+    public String getEmployee(@PathVariable String code, Model model) {
+    if(code !=null) {
+        // Modelに登録
+        model.addAttribute("employee", employeeService.getEmployee(code));
+    }
+    // User更新画面に遷移
+    return "employees/update";
+}
+
+    /** Employee更新処理 */
+    @PostMapping("/{code}/update")
+    public String postEmployee(@PathVariable String code,@Validated Employee employee, BindingResult res, Model model) {
+        if(res.hasErrors()) {
+            // エラーあり
+            return getEmployee(null,model);
+        }
+        // User登録
+       employeeService.save(employee);
+        // 一覧画面にリダイレクト
         return "redirect:/employees";
     }
 

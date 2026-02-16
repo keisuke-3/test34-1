@@ -25,6 +25,56 @@ public class EmployeeService {
         this.passwordEncoder = passwordEncoder;
     }
 
+ // 従業員更新
+    @Transactional
+    public ErrorKinds update(Employee employee, String code) {
+
+        // codeを使用してfindByCodeメソッドから更新前のEmploee(例：beforeEmployee等の別名称で定義)を取得
+     // 更新前データ取得
+        Employee beforeEmployee = employeeRepository
+                .findById(code)
+                .orElse(null);
+
+        if (beforeEmployee == null) {
+            return ErrorKinds.BLANK_ERROR;
+        }
+        // パスワードチェック処理
+        // employeeのgetPassword()がemptyだった場合
+            // employee.setPasswordメソッドへbeforeEmployee.getPassword()をセット
+        if (employee.getPassword() == null || employee.getPassword().isEmpty()) {
+
+            // 変更しない（元の値を保持）
+            employee.setPassword(beforeEmployee.getPassword());
+
+        } else {
+        // employeeのgetPassword()がempty以外だった場合
+        if (employee.getPassword() == null || employee.getPassword().isEmpty()) {
+
+            // 変更しない（元の値を保持）
+            employee.setPassword(beforeEmployee.getPassword());
+
+        } else {
+            // employeePasswordCheckメソッドへemployeeを指定して実施。ErrorKindsクラスでで結果を取得
+        ErrorKinds result = employeePasswordCheck(employee);
+            // 結果がErrorKinds.CHECK_OK以外だった場合はresultの値をreturn
+        if (result != ErrorKinds.CHECK_OK) {
+            return result;
+           }
+        }
+        }
+        // employee.setDeleteFlgメソッドへbeforeEmployee.isDeleteFlg()をセット
+        // employee.setCreatedAtメソッドへbeforeEmployee.getCreatedAt()をセット
+        employee.setDeleteFlg(beforeEmployee.isDeleteFlg());
+        employee.setCreatedAt(beforeEmployee.getCreatedAt());
+
+        // employee.setUpdatedAtメソッドへLocalDateTime.now()をセット
+        employee.setUpdatedAt(LocalDateTime.now());
+        // employeeRepository.saveメソッドを引数employeeで実施
+        employeeRepository.save(employee);
+        // ErrorKinds.SUCCESSをretrun
+        return ErrorKinds.SUCCESS;
+     }
+
     // 従業員保存
     @Transactional
     public ErrorKinds save(Employee employee) {
@@ -78,6 +128,11 @@ public class EmployeeService {
         // 取得できなかった場合はnullを返す
         Employee employee = option.orElse(null);
         return employee;
+    }
+
+    /** Userを1件検索して返す */
+    public Employee getEmployee(String code) {
+        return employeeRepository.findById(code).get();
     }
 
     // 従業員パスワードチェック
